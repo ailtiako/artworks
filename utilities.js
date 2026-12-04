@@ -99,7 +99,10 @@ function stepWork(d){
   const n = lbIndex + d;
   if(n < 0 || n >= lbWorks.length) return;
   lbIndex = n;
+  const artEl = document.getElementById('lb-art');
+  artEl.dataset.dir = d > 0 ? 'next' : 'prev';   // drives the short slide-in animation
   showWork();   // keeps the info panel as the person left it
+  setTimeout(()=>{ delete artEl.dataset.dir; }, 320);
 }
 
 function showWork(){
@@ -170,6 +173,25 @@ document.addEventListener('keydown', e=>{
   else if(e.key === 'ArrowLeft') stepWork(-1);
   else if(e.key === 'ArrowRight') stepWork(1);
 });
+
+
+// ---- touch screens: swipe left = next work, swipe right = previous work ----
+(function initSwipe(){
+  const area = document.querySelector('.lb-art-wrap');
+  const MIN_DX = 50;          // px the finger must travel sideways
+  let start = null;
+  area.addEventListener('pointerdown', e=>{
+    start = e.pointerType === 'touch' ? { x: e.clientX, y: e.clientY, id: e.pointerId } : null;
+  });
+  area.addEventListener('pointerup', e=>{
+    if(!start || e.pointerId !== start.id) return;
+    const dx = e.clientX - start.x, dy = e.clientY - start.y;
+    start = null;
+    // mostly-horizontal gestures only, so scrolling and taps are left alone
+    if(Math.abs(dx) >= MIN_DX && Math.abs(dx) > Math.abs(dy) * 1.5) stepWork(dx < 0 ? 1 : -1);
+  });
+  area.addEventListener('pointercancel', ()=>{ start = null; });
+})();
 
 function renderWork(){
   document.getElementById('gallery-title').textContent = CONTENT.ui.workTitle;

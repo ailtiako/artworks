@@ -143,7 +143,14 @@
   @media (max-width:720px){.lb-card{grid-template-columns:1fr;}}
   .lb-card.info-hidden{grid-template-columns:1fr;}
   .lb-card.info-hidden .lb-info{display:none;}
-  .lb-art-wrap{background:var(--bg-panel); display:flex; flex-direction:column; position:relative; padding:10px;max-height:99vh;overflow-y: auto}
+  .lb-art-wrap{background:var(--bg-panel); display:flex; flex-direction:column; position:relative; padding:10px;max-height:99vh;overflow-y: auto;
+    touch-action:pan-y;} /* pan-y: vertical scroll stays native, horizontal swipes reach our handler */
+  .lb-art[data-dir="next"] img{animation:slideNext .28s ease;}
+  .lb-art[data-dir="prev"] img{animation:slidePrev .28s ease;}
+  @keyframes slideNext{from{opacity:.2; transform:translateX(36px)} to{opacity:1; transform:none}}
+  @keyframes slidePrev{from{opacity:.2; transform:translateX(-36px)} to{opacity:1; transform:none}}
+  @media (prefers-reduced-motion: reduce){.lb-art[data-dir] img{animation:none}}
+  
   .lb-art{max-height:90vh; background:#000; position:relative;}
   /* .lb-art{padding:10px; background:var(--bg-panel);} */
   .lb-art img{display:block; width:100%; height:100%; object-fit:contain; background:var(--bg-panel);}
